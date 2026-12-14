@@ -1,7 +1,9 @@
 import os
 import sqlite3
 from pathlib import Path
+from dotenv import load_dotenv
 
+load_dotenv()
 DB_PATH = os.getenv("DATABASE_PATH", "discord_intelligence.sqlite3")
 
 
@@ -12,7 +14,9 @@ def connect() -> sqlite3.Connection:
 
 
 def initialize() -> None:
-    Path(DB_PATH).parent.mkdir(parents=True, exist_ok=True) if Path(DB_PATH).parent != Path(".") else None
+    parent = Path(DB_PATH).parent
+    if str(parent) not in ("", "."):
+        parent.mkdir(parents=True, exist_ok=True)
     with connect() as db:
         db.execute("""
             CREATE TABLE IF NOT EXISTS messages (
